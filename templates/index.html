@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColabLens</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+</head>
+<body>
+<div class="app-layout">
+
+    <!-- ======================== SIDEBAR ======================== -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">ColabLens</div>
+            <div class="logo-sub">NOTEBOOK INTELLIGENCE</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </div>
+            <div class="nav-item" data-page="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                Search
+            </div>
+            <div class="nav-item" data-page="generative">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+                Generative Search
+            </div>
+            <div class="nav-item" data-page="explorer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                Notebooks
+            </div>
+            <div class="nav-item" data-page="upload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload
+            </div>
+            <div class="nav-item" data-page="annotate" onclick="loadAnnotateList()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Auto-Annotate
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-stats" id="sidebar-stats">
+                Loading...
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================== MAIN ======================== -->
+    <div class="main-content">
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- -------- DASHBOARD -------- -->
+        <section id="dashboard" class="page active">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Overview of your indexed notebook collection</p>
+
+            <div class="stats-row" id="dashboard-stats"></div>
+            <div id="dashboard-charts"></div>
+            <div class="divider"></div>
+            <div id="dashboard-recent"></div>
+        </section>
+
+        <!-- -------- SEARCH -------- -->
+        <section id="search" class="page">
+            <h1 class="page-title">Search</h1>
+            <p class="page-subtitle">Find code, cells, and notebooks across your collection</p>
+
+            <div class="tabs">
+                <button class="tab active" data-mode="semantic">Semantic</button>
+                <button class="tab" data-mode="code">Code Similarity</button>
+                <button class="tab" data-mode="hybrid">Hybrid</button>
+                <button class="tab" data-mode="dna">Notebook DNA</button>
+                <button class="tab" data-mode="ask">Ask (Q&A)</button>
+            </div>
+
+            <!-- Semantic -->
+            <div id="panel-semantic" class="search-panel">
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="semantic-query" placeholder="What are you looking for? e.g. train a CNN on CIFAR-10">
+                </div>
+                <button class="btn btn-primary" onclick="doSemanticSearch()">Search</button>
+                <div id="semantic-results" class="mt-24"></div>
+            </div>
+
+            <!-- Code -->
+            <div id="panel-code" class="search-panel hidden">
+                <div class="input-group">
+                    <label>Paste code to find similar implementations in your notebooks</label>
+                    <textarea id="code-input" placeholder="model = Sequential([&#10;    Dense(128, activation='relu'),&#10;    Dropout(0.3),&#10;    Dense(10, activation='softmax')&#10;])"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="doCodeSearch()">Find Similar Code</button>
+                <div id="code-results" class="mt-24"></div>
+            </div>
+
+            <!-- Hybrid -->
+            <div id="panel-hybrid" class="search-panel hidden">
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="hybrid-query" placeholder="Search query...">
+                </div>
+                <div class="filters-row">
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Library</label>
+                        <input type="text" id="hybrid-lib" placeholder="e.g. torch">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Domain</label>
+                        <input type="text" id="hybrid-domain" placeholder="e.g. nlp">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Purpose</label>
+                        <input type="text" id="hybrid-purpose" placeholder="e.g. model-training">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="doHybridSearch()">Search</button>
+                <div id="hybrid-results" class="mt-24"></div>
+            </div>
+
+            <!-- DNA -->
+            <div id="panel-dna" class="search-panel hidden">
+                <p class="text-secondary mb-16">Find notebooks by their fingerprint — libraries and domains used</p>
+                <div class="filters-row">
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Libraries (comma-separated)</label>
+                        <input type="text" id="dna-libs" placeholder="torch, transformers, datasets">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0">
+                        <label>Domains (comma-separated)</label>
+                        <input type="text" id="dna-domains" placeholder="deep-learning, nlp">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="doDNASearch()">Search</button>
+                <div id="dna-results" class="mt-24"></div>
+            </div>
+
+            <!-- Ask -->
+            <div id="panel-ask" class="search-panel hidden">
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <input type="text" id="ask-input" placeholder="Ask a question about your notebooks...">
+                </div>
+                <button class="btn btn-primary" onclick="doAsk()">Ask</button>
+                <div id="ask-results" class="mt-24"></div>
+            </div>
+        </section>
+
+        <!-- -------- GENERATIVE SEARCH -------- -->
+        <section id="generative" class="page">
+            <h1 class="page-title">Generative Search</h1>
+            <p class="page-subtitle">Describe what you want — AI generates code then finds your existing implementations</p>
+
+            <div class="input-group">
+                <label>What do you want to build?</label>
+                <textarea id="gen-description" placeholder="e.g. Load a CSV dataset, do exploratory analysis with visualizations, then train a random forest classifier and show the confusion matrix" style="min-height:100px;font-family:inherit;"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="doGenerativeSearch()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+                Generate &amp; Search
+            </button>
+            <div id="gen-results" class="mt-24"></div>
+        </section>
+
+        <!-- -------- NOTEBOOK EXPLORER -------- -->
+        <section id="explorer" class="page">
+            <h1 class="page-title">Notebooks</h1>
+            <p class="page-subtitle">Browse and explore your indexed notebooks</p>
+
+            <div id="explorer-list"></div>
+            <div id="explorer-view" class="hidden"></div>
+        </section>
+
+        <!-- -------- UPLOAD -------- -->
+        <section id="upload" class="page">
+            <h1 class="page-title">Upload Notebooks</h1>
+            <p class="page-subtitle">Drag & drop your .ipynb files to index them</p>
+
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" id="upload-input" multiple accept=".ipynb" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <h3>Drop .ipynb files here</h3>
+                <p>or click to browse</p>
+            </div>
+
+            <div class="progress-bar hidden" id="upload-progress">
+                <div class="progress-fill"></div>
+            </div>
+
+            <div class="file-list" id="upload-file-list"></div>
+        </section>
+
+        <!-- -------- AUTO-ANNOTATE -------- -->
+        <section id="annotate" class="page">
+            <h1 class="page-title">Auto-Annotate</h1>
+            <p class="page-subtitle">Let AI label, summarize, and organize your notebooks</p>
+
+            <button class="btn btn-primary mb-24" id="annotate-all-btn" onclick="annotateAll()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Annotate All
+            </button>
+
+            <div id="annotate-list"></div>
+        </section>
+
+    </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
